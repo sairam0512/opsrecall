@@ -19,7 +19,7 @@ Before vs. after adding persistent memory:
 - Run recall() + reflect() before reasoning so on-call sees the exact INC trace.
 - Estimated MTTR dropped from 45m to 4m on repeat incidents.
 
-Repo: [YOUR_GITHUB_REPO_URL]
+Repo: https://github.com/sairam0512/opsrecall
 Built with @Code.in
 
 #AIAgents #AI #Hindsight #AgentMemory #LLM
