@@ -1,0 +1,10 @@
+Generate a viral thumbnail for this YouTube video. Make the thumbnail attention grabbing and something that people scrolling would want to click on if they see it. The aspect ratio needs to be 16:9.
+
+Visual idea: Split dramatic contrast—on the left a panicked red server/terminal alert showing "503 OUTAGE · RESTART PODS? (45m)", on the right a sleek glowing cyan/emerald AI memory dashboard showing "BLOCKED! USE RB-07 (4m)", bold high-contrast text "AI THAT NEVER FORGETS" or "STOPPED A 3AM OUTAGE", with the attached team member photo looking surprised/confident in the foreground.
+
+Here is the video script:
+
+0:00-0:30 Intro: OpsRecall is an on-call incident response AI agent powered by Hindsight persistent memory and Groq. Stateless SRE bots give generic textbook advice and forget everything after an outage. OpsRecall remembers past outages, winning runbooks, and dangerous fixes to avoid.
+0:30-1:00 Problem: On a 3 AM P1 Checkout API 503 + PgBouncer saturation alert with zero memory, a stateless LLM suggests restarting pods—which actually triggers a thundering-herd retry storm and extends downtime by 30 minutes (45m MTTR).
+1:00-2:30 Live Demo: After retaining 10 historical post-mortems in Hindsight, OpsRecall uses recall() and reflect() to block the dangerous pod restart, cite INC-1042 & INC-1089, recommend proven runbook RB-07, and cut MTTR from 45m to 4m. Then on a brand-new unseen ONNX gRPC timeout alert (ALT-905), we retain one post-mortem live into Hindsight and watch OpsRecall immediately recall RB-31 and warn against GPU HPA OOMKill 5 seconds later.
+2:30-3:00 Wrap-up: Storing negative memory—remembering failed fixes and anti-patterns—turns an AI agent from risky guesswork into real institutional SRE memory.

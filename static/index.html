@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsRecall — Incident Response Agent with Hindsight Memory</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top Command Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">OR</div>
+      <div>
+        <div class="brand-title">OpsRecall <span class="badge-accent">HINDSIGHT MEMORY</span></div>
+        <div class="brand-sub">Production Incident Response Agent · PayStream Core SRE</div>
+      </div>
+    </div>
+
+    <div class="topbar-status">
+      <div id="hindsight-pill" class="status-pill pill-warn" title="Click Settings to connect Hindsight Cloud">
+        <span class="dot"></span>
+        <span id="hindsight-pill-text">Hindsight: Checking...</span>
+      </div>
+      <div id="llm-pill" class="status-pill pill-neutral">
+        <span class="dot"></span>
+        <span id="llm-pill-text">LLM: Checking...</span>
+      </div>
+      <button id="btn-open-settings" class="btn btn-secondary btn-sm">⚙ Connect Keys</button>
+    </div>
+  </header>
+
+  <!-- Memory Learning Curve Bar -->
+  <section class="learning-bar">
+    <div class="learning-stages">
+      <span class="learning-label">MEMORY MATURITY:</span>
+      <button id="btn-reset-bank" class="stage-btn" data-stage="0">
+        <span class="stage-dot"></span> Day 1 · Empty (0)
+      </button>
+      <span class="stage-arrow">→</span>
+      <button id="btn-seed-p1" class="stage-btn" data-stage="5">
+        <span class="stage-dot"></span> Week 4 · Seed 5 Incidents
+      </button>
+      <span class="stage-arrow">→</span>
+      <button id="btn-seed-all" class="stage-btn" data-stage="10">
+        <span class="stage-dot"></span> Month 3 · Seed Full History (10)
+      </button>
+    </div>
+
+    <div class="learning-metrics">
+      <div class="metric-chip">
+        <span class="metric-label">Bank</span>
+        <code id="metric-bank-id">opsrecall-prod-sre</code>
+      </div>
+      <div class="metric-chip">
+        <span class="metric-label">Memories</span>
+        <strong id="metric-memory-count">0</strong>
+      </div>
+      <div class="metric-chip">
+        <span class="metric-label">Recall Budget</span>
+        <select id="select-budget" class="mini-select">
+          <option value="low">low</option>
+          <option value="mid" selected>mid</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+      <div class="metric-chip metric-highlight" id="metric-mttr-chip" style="display:none;">
+        <span class="metric-label">MTTR Saved</span>
+        <strong id="metric-mttr-saved">-87%</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Rail: Alerts Queue + Runbook Tracker -->
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Incoming Prod Alerts</h2>
+          <button id="btn-custom-alert" class="btn btn-ghost btn-xs">+ Custom</button>
+        </div>
+        <div id="alerts-list" class="alerts-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Learned Runbooks</h2>
+          <span id="runbook-count-badge" class="badge-muted">0</span>
+        </div>
+        <div id="runbooks-list" class="runbooks-list">
+          <div class="empty-hint">Seed incidents or retain a post-mortem to track runbook success rates.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Stage -->
+    <section class="main-stage">
+      <!-- Navigation Tabs -->
+      <nav class="tabs">
+        <button class="tab active" data-tab="triage">⚡ Side-by-Side Triage</button>
+        <button class="tab" data-tab="learn">🧠 Teach Agent (Post-Mortem)</button>
+        <button class="tab" data-tab="inspector">🔍 Hindsight Bank &amp; Telemetry</button>
+      </nav>
+
+      <!-- TAB 1: Side-by-Side Triage -->
+      <div id="tab-triage" class="tab-panel active">
+        <!-- Active Alert Box -->
+        <div class="alert-hero" id="active-alert-box">
+          <div class="alert-hero-top">
+            <div>
+              <div class="alert-meta-row">
+                <span id="hero-severity" class="sev-badge sev-p1">P1-CRITICAL</span>
+                <code id="hero-alert-id">ALT-901</code>
+                <span class="meta-sep">·</span>
+                <code id="hero-service">checkout-service</code>
+                <span class="meta-sep">·</span>
+                <span id="hero-env" class="muted">prod-us-east-1</span>
+              </div>
+              <h1 id="hero-title">Select an alert from the left queue to begin triage</h1>
+              <div id="hero-deploy" class="deploy-pill"></div>
+            </div>
+            <div class="hero-actions">
+              <button id="btn-run-triage" class="btn btn-primary">⚡ Run Stateless vs. Hindsight</button>
+            </div>
+          </div>
+          <pre id="hero-logs" class="log-terminal"></pre>
+        </div>
+
+        <!-- Comparison Grid -->
+        <div id="comparison-empty" class="empty-stage">
+          <div class="empty-stage-icon">⚡</div>
+          <h3>Compare Stateless AI vs. Hindsight Memory Side-by-Side</h3>
+          <p>
+            Click <strong>Run Stateless vs. Hindsight</strong> above to watch how a generic LLM reacts vs.
+            <strong>OpsRecall</strong> grounded in real past incidents, winning runbooks, and anti-pattern warnings.
+          </p>
+          <p class="demo-tip">
+            <strong>60-Second Demo Trick:</strong> Try running <code>ALT-901</code> with <strong>0 memories (Day 1)</strong>,
+            then click <strong>Seed Full History (10)</strong> and run it again—or test unseen alert <code>ALT-905</code>
+            and teach the agent live in the <em>Teach Agent</em> tab!
+          </p>
+        </div>
+
+        <div id="comparison-results" style="display:none;">
+          <div class="compare-grid">
+            <!-- Stateless Card -->
+            <div class="diag-card card-stateless">
+              <div class="diag-header">
+                <div>
+                  <span class="diag-tag tag-stateless">WITHOUT MEMORY · STATELESS LLM</span>
+                  <h3>Generic Triage</h3>
+                </div>
+                <div class="diag-kpis">
+                  <div class="kpi">
+                    <span class="kpi-label">Confidence</span>
+                    <strong id="st-confidence" class="kpi-val-muted">42%</strong>
+                  </div>
+                  <div class="kpi">
+                    <span class="kpi-label">Est. MTTR</span>
+                    <strong id="st-mttr" class="kpi-val-warn">45m</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="diag-section">
+                <div class="sec-label">Probable Root Cause</div>
+                <p id="st-root-cause" class="diag-text"></p>
+              </div>
+
+              <div class="diag-section">
+                <div class="sec-label">Recommended Actions</div>
+                <ol id="st-steps" class="step-list"></ol>
+              </div>
+
+              <div class="diag-section">
+                <div class="sec-label">Institutional Warnings &amp; Runbook</div>
+                <div class="muted-box">None — stateless agent has zero awareness of past outages, failed fixes, or team runbooks.</div>
+              </div>
+
+              <div class="diag-footer">
+                <span id="st-influence"></span>
+              </div>
+            </div>
+
+            <!-- Hindsight Memory Card -->
+            <div class="diag-card card-memory">
+              <div class="diag-header">
+                <div>
+                  <span class="diag-tag tag-memory">WITH HINDSIGHT · PERSISTENT MEMORY</span>
+                  <h3>OpsRecall Diagnosis</h3>
+                </div>
+                <div class="diag-kpis">
+                  <div class="kpi">
+                    <span class="kpi-label">Confidence</span>
+                    <strong id="hm-confidence" class="kpi-val-good">94%</strong>
+                  </div>
+                  <div class="kpi">
+                    <span class="kpi-label">Est. MTTR</span>
+                    <strong id="hm-mttr" class="kpi-val-good">6m</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div id="hm-warnings-box" class="warning-banner" style="display:none;">
+                <div class="warning-title">⚠ DO NOT DO — Learned From Past Outages</div>
+                <ul id="hm-warnings-list"></ul>
+              </div>
+
+              <div class="diag-section">
+                <div class="sec-label">Probable Root Cause</div>
+                <p id="hm-root-cause" class="diag-text"></p>
+              </div>
+
+              <div class="meta-pills-row">
+                <div id="hm-runbook-pill" class="info-pill pill-runbook" style="display:none;"></div>
+                <div id="hm-owner-pill" class="info-pill pill-owner" style="display:none;"></div>
+              </div>
+
+              <div class="diag-section">
+                <div class="sec-label">Memory-Grounded Action Plan</div>
+                <ol id="hm-steps" class="step-list"></ol>
+              </div>
+
+              <div class="diag-section" id="hm-related-section" style="display:none;">
+                <div class="sec-label">Cited Historical Incidents</div>
+                <div id="hm-related-list" class="chip-row"></div>
+              </div>
+
+              <div class="diag-footer">
+                <span id="hm-influence"></span>
+                <button id="btn-jump-teach" class="btn btn-ghost btn-xs">+ Log Post-Mortem</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hindsight Recall & Reflect Trace -->
+          <div class="trace-panel">
+            <div class="trace-header">
+              <div>
+                <h3>Hindsight Memory Trace <span class="badge-accent" id="trace-mode-badge">recall() + reflect()</span></h3>
+                <p class="muted-sm">Transparent proof of what Hindsight retrieved and synthesized for this alert.</p>
+              </div>
+              <span id="trace-count" class="badge-muted">0 memories recalled</span>
+            </div>
+
+            <div class="reflect-box">
+              <div class="sec-label">Hindsight <code>reflect()</code> Synthesis</div>
+              <pre id="trace-reflection" class="reflect-text"></pre>
+            </div>
+
+            <div class="sec-label" style="margin-top: 12px;">Hindsight <code>recall()</code> Matched Memories</div>
+            <div id="trace-memories-list" class="recalled-grid"></div>
+          </div>
+
+          <!-- Follow-up On-Call Chat -->
+          <div class="followup-panel">
+            <div class="followup-header">
+              <h3>Ask On-Call Follow-up Question</h3>
+              <label class="toggle-label">
+                <input type="checkbox" id="chk-followup-memory" checked />
+                Use Hindsight Memory
+              </label>
+            </div>
+            <div class="followup-suggestions">
+              <button class="chip-btn" data-q="What failed or made this outage worse in the past?">What made this worse before?</button>
+              <button class="chip-btn" data-q="Which runbook worked fastest and who owns this service?">Fastest runbook &amp; owner?</button>
+              <button class="chip-btn" data-q="Give me the exact safe commands to run right now.">Exact safe commands?</button>
+            </div>
+            <div class="followup-input-row">
+              <input id="input-followup" type="text" placeholder="Ask about past fixes, safe rollbacks, or team owners..." />
+              <button id="btn-send-followup" class="btn btn-primary btn-sm">Ask</button>
+            </div>
+            <div id="followup-answer" class="followup-answer" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Teach Agent (Post-Mortem Retain Loop) -->
+      <div id="tab-learn" class="tab-panel">
+        <div class="learn-card">
+          <div class="learn-card-top">
+            <div>
+              <h2>Teach OpsRecall via <code>Hindsight.retain()</code></h2>
+              <p class="muted">
+                Every time an incident is resolved, retain the root cause, working runbook, and any traps to avoid.
+                The very next time a similar alert fires, OpsRecall recalls it immediately.
+              </p>
+            </div>
+            <button id="btn-autofill-demo-pm" class="btn btn-accent btn-sm">
+              ✨ Auto-Fill Live Demo Post-Mortem (ALT-905 / RB-31)
+            </button>
+          </div>
+
+          <form id="postmortem-form" class="pm-form">
+            <div class="form-row-3">
+              <div class="field">
+                <label>Incident ID</label>
+                <input id="pm-id" type="text" placeholder="INC-1205" required />
+              </div>
+              <div class="field">
+                <label>Service</label>
+                <input id="pm-service" type="text" placeholder="fraud-scorer" required />
+              </div>
+              <div class="field">
+                <label>Severity</label>
+                <select id="pm-severity">
+                  <option value="P1-CRITICAL">P1-CRITICAL</option>
+                  <option value="P2-HIGH">P2-HIGH</option>
+                  <option value="P3-MEDIUM">P3-MEDIUM</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Incident Title</label>
+              <input id="pm-title" type="text" placeholder="Fraud Scorer gRPC DEADLINE_EXCEEDED on Model v4.2" required />
+            </div>
+
+            <div class="field">
+              <label>Confirmed Root Cause</label>
+              <textarea id="pm-root" rows="2" placeholder="Exact technical root cause..." required></textarea>
+            </div>
+
+            <div class="field">
+              <label>Resolution Steps That Worked (separate steps with ;)</label>
+              <textarea id="pm-steps" rows="2" placeholder="Set OMP_NUM_THREADS=4; Pin batch size to 16; Verify p99 < 65ms" required></textarea>
+            </div>
+
+            <div class="field">
+              <label class="label-danger">⚠ What Made It Worse / DO NOT DO (Anti-Pattern Trap)</label>
+              <textarea id="pm-worse" rows="2" placeholder="e.g. Scaling HPA above 8 replicas caused GPU OOMKill cascade..."></textarea>
+            </div>
+
+            <div class="form-row-4">
+              <div class="field">
+                <label>Runbook ID</label>
+                <input id="pm-runbook" type="text" placeholder="RB-31 (ONNX Thread Pinning)" />
+              </div>
+              <div class="field">
+                <label>Runbook Outcome</label>
+                <select id="pm-worked">
+                  <option value="true">WORKED</option>
+                  <option value="false">FAILED / DEPRECATED</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Service Owner</label>
+                <input id="pm-owner" type="text" placeholder="Sonia Patel (@spatel-ml)" />
+              </div>
+              <div class="field">
+                <label>Actual MTTR (min)</label>
+                <input id="pm-mttr" type="number" min="1" value="5" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">💾 Retain Post-Mortem into Hindsight</button>
+              <button type="button" id="btn-retriage-alt905" class="btn btn-secondary" style="display:none;">
+                ⚡ Re-Triage ALT-905 Now &amp; Watch It Recall!
+              </button>
+            </div>
+          </form>
+
+          <div id="pm-status-banner" class="status-banner" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Memory Bank & Telemetry Inspector -->
+      <div id="tab-inspector" class="tab-panel">
+        <div class="inspector-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Retained Hindsight Memories</h2>
+              <button id="btn-refresh-inspector" class="btn btn-ghost btn-xs">↻ Refresh</button>
+            </div>
+            <div id="bank-memories-list" class="bank-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Live Hindsight API Telemetry</h2>
+              <span class="badge-muted">retain / recall / reflect</span>
+            </div>
+            <div id="telemetry-list" class="telemetry-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Connect Hindsight &amp; Groq API Keys</h2>
+        <button id="btn-close-settings" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <p class="muted-sm" style="margin-bottom:14px;">
+        Connect your live <strong>Hindsight Cloud</strong> instance (promo code <code>MEMHACK1218</code> gives $50 free credits at
+        <a href="https://ui.hindsight.vectorize.io" target="_blank" rel="noreferrer">ui.hindsight.vectorize.io</a>)
+        or a local Docker Hindsight server (<code>http://localhost:8888</code>), plus your free <strong>Groq</strong> API key.
+      </p>
+      <form id="settings-form" class="pm-form">
+        <div class="field">
+          <label>Hindsight Base URL</label>
+          <input id="cfg-hs-url" type="text" placeholder="https://api.hindsight.vectorize.io" />
+        </div>
+        <div class="field">
+          <label>Hindsight API Key</label>
+          <input id="cfg-hs-key" type="password" placeholder="hsk_... (leave blank for self-hosted localhost or local mirror)" />
+        </div>
+        <div class="field">
+          <label>Hindsight Memory Bank ID</label>
+          <input id="cfg-hs-bank" type="text" placeholder="opsrecall-prod-sre" />
+        </div>
+        <div class="field">
+          <label>Groq API Key</label>
+          <input id="cfg-groq-key" type="password" placeholder="gsk_... (from console.groq.com)" />
+        </div>
+        <div class="field">
+          <label>Groq Model</label>
+          <select id="cfg-groq-model">
+            <option value="openai/gpt-oss-120b" selected>openai/gpt-oss-120b (Recommended · Verified)</option>
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save &amp; Connect</button>
+          <button type="button" id="btn-cancel-settings" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Alert Modal -->
+  <div id="modal-custom-alert" class="modal-backdrop" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Inject Custom Production Alert</h2>
+        <button id="btn-close-custom" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <form id="custom-alert-form" class="pm-form">
+        <div class="form-row-3">
+          <div class="field">
+            <label>Alert ID</label>
+            <input id="ca-id" type="text" value="ALT-999" required />
+          </div>
+          <div class="field">
+            <label>Service</label>
+            <input id="ca-service" type="text" placeholder="checkout-service" required />
+          </div>
+          <div class="field">
+            <label>Severity</label>
+            <select id="ca-severity">
+              <option value="P1-CRITICAL">P1-CRITICAL</option>
+              <option value="P2-HIGH">P2-HIGH</option>
+              <option value="P3-MEDIUM">P3-MEDIUM</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Alert Title</label>
+          <input id="ca-title" type="text" placeholder="e.g. Checkout DB Pool Exhausted & 503 Errors" required />
+        </div>
+        <div class="field">
+          <label>Recent Deploy / Change (Optional)</label>
+          <input id="ca-deploy" type="text" placeholder="e.g. payments-worker v2.20.0 deployed 10m ago" />
+        </div>
+        <div class="field">
+          <label>Error Logs / Stack Trace</label>
+          <textarea id="ca-logs" rows="4" placeholder="Paste real stack trace, HTTP errors, or metrics..." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">⚡ Triage This Alert</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" style="display:none;"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
